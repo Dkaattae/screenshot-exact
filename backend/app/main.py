@@ -11,6 +11,7 @@ from sqlalchemy.orm import sessionmaker
 from app.config import Settings
 from app.db import Base, make_engine
 from app.errors import install_error_handlers
+from app.generation import make_models
 from app.routers import auth, backgrounds, files, items, jobs, outfits, profile
 from app.seed import seed
 from app.storage import make_storage
@@ -34,6 +35,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.sessionmaker = make_session
     app.state.storage = storage
+    app.state.models = make_models(settings)
 
     app.add_middleware(
         CORSMiddleware,

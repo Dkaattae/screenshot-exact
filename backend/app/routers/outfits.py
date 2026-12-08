@@ -117,7 +117,10 @@ def generate_outfit(
     outfit = _get_outfit(db, user, outfit_id)
     _check(db, user, OutfitState.model_validate(outfit.state))
     job = create_job(db, outfit)
-    background.add_task(run_job, request.app.state.sessionmaker, job.id)
+    state = request.app.state
+    background.add_task(
+        run_job, state.sessionmaker, job.id, state.models, state.storage, state.settings
+    )
     return GenerateOut(job_id=job.id)
 
 

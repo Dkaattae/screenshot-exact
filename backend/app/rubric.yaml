@@ -1,0 +1,68 @@
+# Rubric for judging one try-on still (front, side or back). Read by app/review.py.
+#
+# Each criterion names the job-context fields it reads (`reads`), not the details of one
+# outfit, so the same rubric judges every outfit. Bump `version` whenever a criterion
+# changes: every judge event in the trace records the version that produced its verdict.
+#
+# Scores: 0 = fails, 0.5 = partly, 1 = clearly meets it.
+# must_have: a score below 1 on a must-have criterion means RETRY.
+# scope: still = judged from the still image; video_only = a person checks it in the video.
+version: v1
+criteria:
+  - id: items_present
+    reads: [items]
+    question: Is every listed garment worn and visible, and nothing extra added?
+    must_have: true
+    scope: still
+    pass_example: shirt, jeans and trench are all on the person; no extra garment
+    fail_example: the trench is missing, or a scarf appears that is not in the list
+
+  - id: garment_details
+    reads: [items]
+    question: >-
+      Does each garment match its reference photo: colour, print, collar, buttons, length
+      and fit?
+    must_have: true
+    scope: still
+    pass_example: the striped shirt keeps its stripes, collar shape and cuff length
+    fail_example: the print is gone, the colour shifted, or a cropped jacket became long
+
+  - id: layering
+    reads: [tucked, outer_open]
+    question: Are the layers in the stated order, and are tucked and open as stated?
+    must_have: true
+    scope: still
+    pass_example: the outer layer sits over the top; untucked top hangs over the waistband
+    fail_example: the top is drawn over the jacket, or a stated-open coat is buttoned
+
+  - id: view
+    reads: [view]
+    question: Does the person face the stated way for this view?
+    must_have: true
+    scope: still
+    pass_example: for view back, the camera sees the person's back
+    fail_example: for view side, the person faces the camera
+
+  - id: body_intact
+    reads: []
+    question: Is the person drawn correctly, with no distorted hands, faces or limbs?
+    must_have: true
+    scope: still
+    pass_example: two arms, two legs, natural hands and proportions
+    fail_example: an extra hand, a melted face, or a garment fused into the skin
+
+  - id: scene
+    reads: [background]
+    question: Does the background match the stated scene?
+    must_have: false
+    scope: still
+    pass_example: the background is the named scene, behind the person
+    fail_example: a different scene, or the person pasted with a visible edge
+
+  - id: turnaround
+    reads: [items]
+    question: Do the clothes stay the same as in the stills while the person turns?
+    must_have: true
+    scope: video_only
+    pass_example: the garments keep their colour and shape through the whole turn
+    fail_example: the jacket changes colour or the print disappears mid-turn

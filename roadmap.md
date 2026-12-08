@@ -79,6 +79,18 @@ bucket: items/<item>/{front,side,back}.png + recipe.json + metrics_batch.json
 - [ ] Run it as a Nebius Job, with the bucket mounted.
 - [ ] Mark items `ready` only after preparation is done; `rules.py` checks that.
 
+## Review loop (added 2026-12-07, from course Module 2)
+
+- [x] Fixed order in code: render each view, judge it, regenerate on RETRY, then the video
+      only after all 3 views PASS (`app/jobs.py`).
+- [x] Rubric v1 (`app/rubric.yaml`) and a judge whose verdict is decided by code
+      (`app/review.py`). Token Factory vision judge behind `TRYON_JUDGE_API_KEY`.
+- [x] Caps: 3 attempts per still, 2 video submits; per-job GPU budget guard.
+- [x] Trace: `job_events` table, `python -m app.check_trace`.
+- [ ] Check the rubric against human labels on real stills before trusting it.
+- [ ] Expose `video`, `stop_reason` and the trace in `openapi.yaml` and the frontend.
+- [ ] Real render and video models behind `Models` (after the experiments below).
+
 ## Open experiments (Nebius)
 
 - [ ] **Clothes on the model**: does it keep the garment details (collar, tuck, length, prints)?

@@ -53,13 +53,51 @@ TRYON_TEST_DATABASE_URL=postgresql+psycopg://tryon:tryon@localhost:5433/tryon_te
 - **Seed data** (`app/seed.py`): 2 default bodies and 3 preset backgrounds, created on
   first start.
 
+## The generation loop (`app/jobs.py`)
+
+Code fixes the order; a model only answers the one call it gets:
+
+```
+for view in front, side, back:
+    up to 3 attempts: reserve budget -> render -> file check -> judge
+        PASS -> next view   RETRY -> apply the judge's fix   WEAK -> stop for a person
+all 3 PASS -> reserve budget -> submit video (ticket on the job) -> poll -> MP4 check
+```
+
+- **Judge** (`app/review.py`, `app/rubric.yaml`): a vision model scores each still against
+  a versioned rubric and suggests a fix. Code, not the model, maps the scores to PASS,
+  RETRY or WEAK. With `TRYON_JUDGE_API_KEY` set, the judge is a vision model on Nebius
+  Token Factory; otherwise it's the backend's own judge (the fake one always passes).
+- **Limits**: 3 attempts per still, 2 video submits, a judge re-asked at most twice for
+  valid JSON (constants in `app/jobs.py`), and a per-job GPU budget guard
+  (`TRYON_JOB_BUDGET_USD` with per-step estimates). A still that never passes fails the job
+  before any later GPU work; a video that fails or times out leaves the job `done` with
+  its stills.
+- **Trace** (`app/trace.py`): every step writes one `job_events` row: renders, checks,
+  judge verdicts with the rubric version, budget decisions, video ticket states and the
+  run's `stop_reason`. Check a job's trace and print its cost by step and view:
+
+  ```sh
+  uv run python -m app.check_trace <job_id>                    # from the database
+  uv run python -m app.check_trace <job_id> --export t.jsonl   # also save it
+  uv run python -m app.check_trace --file t.jsonl
+  ```
+
+The job's video state, `stop_reason` and trace aren't in the API response yet.
+
+Tables are created on startup and not migrated, so a database created before this change
+lacks the new `jobs` columns: `docker compose down -v` (or delete `data/app.db`) to recreate it.
+
 ## Not implemented yet
 
-- **Image generation** (`app/generation.py`): `infer_item_view` and `render_try_on`
-  raise `GenerationNotImplemented`, so every job ends as `failed` with "Image
-  generation is not implemented yet." The rest of the job (views, inferred items,
-  layer reuse, history) already works. Jobs run in-process after the response
-  (FastAPI background tasks); move them to a queue once generation is real.
+- **Image and video models** (`app/generation.py`): with the default
+  `TRYON_GENERATION_BACKEND=none` every model raises `GenerationNotImplemented`, so jobs end
+  as `failed` with "Image generation is not implemented yet." Set it to `fake` to run the
+  whole loop locally with placeholder images and video. The render and video models plug in
+  behind `Models` once the experiments in `roadmap.md` pick them. Jobs run in-process after
+  the response (FastAPI background tasks); move them to a worker before the video model is
+  real, since a video can take minutes.
+
 - **Free-text edits** (`app/rules.py` `edit_state`): keyword matching, same as the
   frontend mock, standing in for the LLM parser.
 - **Migrations**: tables are created on startup. Add Alembic before the schema changes

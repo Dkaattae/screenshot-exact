@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEV_SECRET = "dev-only-insecure-secret-change-me-before-deploying"
@@ -40,6 +42,26 @@ class Settings(BaseSettings):
     # Built frontend (frontend/dist/client). When set, create_site serves it at / and the API
     # at /api.
     frontend_dir: str | None = None
+
+    # Generation (app/generation.py). "none": every model raises GenerationNotImplemented.
+    # "fake": placeholder images and video and a passing judge, with no network.
+    generation_backend: Literal["none", "fake"] = "none"
+    # The judge: a vision model on an OpenAI-compatible API. Set the key to use it.
+    judge_base_url: str = "https://api.tokenfactory.nebius.com/v1/"
+    judge_model: str = "Qwen/Qwen2-VL-72B-Instruct"
+    judge_api_key: str | None = None
+    # USD per 1M tokens, from the Token Factory pricing page on the day you run.
+    judge_price_in_per_m: float = 0.0
+    judge_price_out_per_m: float = 0.0
+
+    # Budget guard (app/jobs.py): each paid step reserves its estimate first and is refused
+    # if the job's committed spend would go over the budget. A guard, not a billing ceiling.
+    job_budget_usd: float = 2.0
+    render_estimate_usd: float = 0.02
+    video_estimate_usd: float = 0.50
+    # Polling the video request.
+    video_poll_s: float = 5.0
+    video_max_wait_s: float = 1200.0
 
     def check(self) -> None:
         if not self.secret_key:
