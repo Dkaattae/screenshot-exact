@@ -44,6 +44,41 @@ collage (front big, side + back stacked), built from the 3 stills
 - The **collage** has a fixed layout for now. Users arranging it themselves comes later.
 - Layer caching (`reused_layers`) waits until layering wins the experiment.
 
+## Clothes photo preparation (batch Job, added 2026-11-28)
+
+Homework 1 uses text prompts only, no photos. This step runs here in the project, once per upload,
+before any outfit uses the photos.
+
+```
+bucket: uploads/<user>/<item>/original.{jpg,png}   (kept untouched)
+        │
+        ▼  Nebius Job, bucket mounted at /data
+prepare: fix EXIF rotation → straighten/deskew → remove background → crop to garment
+         → pad to square on a plain background → resize to a fixed size (1024×1024)
+        │
+        ▼  generate missing views (side, back) from the prepared front
+bucket: items/<item>/{front,side,back}.png + recipe.json + metrics_batch.json
+```
+
+- A **Job**, not an Endpoint: it reads every new upload from the bucket, loads each model
+  once, writes the results back to the bucket and stops billing when it finishes.
+- **Input:** the original photos in the bucket. The original stays as uploaded; prepared
+  files are new keys next to it.
+- **Output:** written to the bucket mounted at `/data` (`--volume "$BUCKET:/data:rw"`), then
+  `Item.front_key/side_key/back_key` point at the prepared files.
+- **Fixed size:** one size for every prepared view, so the render step always gets the same input.
+  Decide the size with the render model (Qwen-Image-Edit defaults to 1024×1024).
+- The browser already does some image preparation before upload (see `AGENTS.md`). Decide
+  which steps stay in the browser and which move to this Job.
+- Rotation, padding and resizing need no GPU (Pillow). Background removal and generating
+  views need one. Check whether the CPU-only steps can run without a GPU.
+- Bad photos (blurry, several garments, garment cut off) fail here with a reason, before any
+  outfit render.
+- [ ] Prepare step as a batch script with `--n` and `--out`, the same shape as the course's
+      `batch_inference.py`.
+- [ ] Run it as a Nebius Job, with the bucket mounted.
+- [ ] Mark items `ready` only after preparation is done; `rules.py` checks that.
+
 ## Open experiments (Nebius)
 
 - [ ] **Clothes on the model**: does it keep the garment details (collar, tuck, length, prints)?
