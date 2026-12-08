@@ -3,11 +3,9 @@
 from pathlib import Path
 from urllib.parse import urlparse
 
-import pytest
 from fastapi.testclient import TestClient
 
-from app import jobs
-from app.generation import GenerationNotImplemented
+from app.generation import FakeModels, GenerationNotImplemented
 from app.main import create_app
 from app.models import User
 from tests.conftest import add_item, jpeg, register
@@ -177,18 +175,24 @@ class TestOutfitEdges:
         assert response.status_code == 400
 
 
+class RenderWith(FakeModels):
+    """Fake models whose render is the given function."""
+
+    def __init__(self, render):
+        super().__init__()
+        self._render = render
+
+    def render(self, request):
+        return self._render(request) or super().render(request)
+
+
 class TestJobFailures:
-    @pytest.fixture(autouse=True)
-    def infer(self, monkeypatch):
-        monkeypatch.setattr(jobs, "infer_item_view", lambda item, view: f"inferred-{view}.jpg")
-
-    def test_failure_keeps_the_views_that_finished(self, client, auth, outfit, monkeypatch):
+    def test_failure_keeps_the_views_that_finished(self, client, auth, outfit):
         def render(request):
-            if request.view == "front":
-                return "render-front.jpg"
-            raise GenerationNotImplemented("Image generation is not implemented yet.")
+            if request.view != "front":
+                raise GenerationNotImplemented("Image generation is not implemented yet.")
 
-        monkeypatch.setattr(jobs, "render_try_on", render)
+        client.app.state.models = RenderWith(render)
         job = generate(client, auth, outfit["id"])
         assert job["status"] == "failed"
         assert job["views"]["front"]["status"] == "done"
@@ -196,39 +200,32 @@ class TestJobFailures:
         assert job["views"]["side"] == {**job["views"]["side"], "status": "failed", "url": None}
         assert job["views"]["back"]["status"] == "failed"
 
-    def test_unexpected_errors_get_a_generic_message(self, client, auth, outfit, monkeypatch):
+    def test_unexpected_errors_get_a_generic_message(self, client, auth, outfit):
         def render(request):
             raise RuntimeError("model server returned 500: secret details")
 
-        monkeypatch.setattr(jobs, "render_try_on", render)
+        client.app.state.models = RenderWith(render)
         job = generate(client, auth, outfit["id"])
         assert job["status"] == "failed"
         assert job["error"] == "The try-on could not be generated. Please try again."
 
     def test_render_gets_the_body_background_and_inferred_pieces(
-        self, client, auth, outfit, wardrobe, monkeypatch
+        self, client, auth, outfit, wardrobe
     ):
         requests = []
-
-        def render(request):
-            requests.append(request)
-            return f"render-{request.view}.jpg"
-
-        monkeypatch.setattr(jobs, "render_try_on", render)
+        client.app.state.models = RenderWith(requests.append)
         assert generate(client, auth, outfit["id"])["status"] == "done"
         assert [r.view for r in requests] == ["front", "side", "back"]
         back = requests[2]
         assert back.body_key and back.background_key
         pieces = {piece.item_id: piece for piece in back.pieces}
         assert pieces[wardrobe["bottom"]["id"]].inferred is True
-        assert pieces[wardrobe["bottom"]["id"]].photo_key == "inferred-back.jpg"
+        assert pieces[wardrobe["bottom"]["id"]].photo_key.endswith("-back.png")
         assert pieces[wardrobe["top"]["id"]].inferred is False
 
-    def test_a_job_renders_the_state_it_was_created_with(self, client, auth, outfit, monkeypatch):
+    def test_a_job_renders_the_state_it_was_created_with(self, client, auth, outfit):
         states = []
-        monkeypatch.setattr(
-            jobs, "render_try_on", lambda request: states.append(request.state) or "r.jpg"
-        )
+        client.app.state.models = RenderWith(lambda request: states.append(request.state))
         generate(client, auth, outfit["id"])
         client.post(
             f"/users/me/outfits/{outfit['id']}/edit", headers=auth, json={"message": "tuck"}

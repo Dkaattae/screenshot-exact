@@ -104,7 +104,45 @@ class Job(Base):
     layers: Mapped[list[dict[str, Any]]] = mapped_column(JSON)
     # The outfit state this job renders, so later outfit edits don't change it.
     state: Mapped[dict[str, Any]] = mapped_column(JSON)
+    # The video ticket: {"status", "request_id", "key", "attempts", "error"}. Saved before and
+    # right after submitting, so a re-run polls the request instead of paying for it twice.
+    video: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    # Why the run ended; one of app.trace.STOP_REASONS.
+    stop_reason: Mapped[str | None] = mapped_column(String(40), nullable=True)
     total_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
     cost_usd: Mapped[float | None] = mapped_column(Float, nullable=True)
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class JobEvent(Base):
+    """One step of a job run: a model call, a check, a judge verdict, a budget decision.
+
+    Written as it happens (one commit per event), so a crashed run keeps its trace.
+    Field names follow the Module 2 trace contract; see app/trace.py.
+    """
+
+    __tablename__ = "job_events"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    job_id: Mapped[str] = mapped_column(ForeignKey("jobs.id", ondelete="CASCADE"), index=True)
+    seq: Mapped[int] = mapped_column(Integer)
+    ts: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    kind: Mapped[str] = mapped_column(String(20))
+    name: Mapped[str] = mapped_column(String(60))
+    view: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    attempt: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    workload: Mapped[str] = mapped_column(String(20), default="none")
+    workload_id: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    request_id: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    verdict: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    rubric_version: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    judge_model: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    reasons: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
+    stop_reason: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    t_gen_s: Mapped[float | None] = mapped_column(Float, nullable=True)
+    wall_s: Mapped[float] = mapped_column(Float, default=0.0)
+    tokens_in: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    tokens_out: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    cost_usd: Mapped[float] = mapped_column(Float, default=0.0)
+    asset_key: Mapped[str | None] = mapped_column(String(255), nullable=True)

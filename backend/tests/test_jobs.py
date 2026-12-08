@@ -1,6 +1,6 @@
 import pytest
 
-from app import jobs
+from app.generation import FakeModels
 from tests.conftest import register
 
 
@@ -32,10 +32,9 @@ def test_job_lists_items_without_a_photo_for_each_view(client, auth, outfit, war
 
 
 @pytest.fixture
-def fake_generation(monkeypatch):
+def fake_generation(client):
     """Stand-in models, so a job can finish."""
-    monkeypatch.setattr(jobs, "infer_item_view", lambda item, view: f"inferred-{view}.jpg")
-    monkeypatch.setattr(jobs, "render_try_on", lambda request: f"render-{request.view}.jpg")
+    client.app.state.models = FakeModels()
 
 
 def test_job_finishes_with_an_image_per_view(client, auth, outfit, fake_generation):
@@ -44,7 +43,7 @@ def test_job_finishes_with_an_image_per_view(client, auth, outfit, fake_generati
     assert job["error"] is None
     for view, result in job["views"].items():
         assert result["status"] == "done"
-        assert f"/files/render-{view}.jpg?" in result["url"]
+        assert f"-{view}-a1.png?" in result["url"]
 
 
 def test_layer_reuse_follows_what_changed(client, auth, outfit, fake_generation):
