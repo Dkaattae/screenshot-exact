@@ -100,6 +100,12 @@ bucket: items/<item>/{front,side,back}.png + recipe.json + metrics_batch.json
 - [ ] **Missing clothes views**: how good is a generated side/back from the front photo alone?
       Do uploads need enhancing (background removal, straightening)?
 - [ ] **Image-to-video turnaround**: does it keep the clothes the same while turning, and match the 3 stills?
+      2026-12-19: yes with **front and back key frames only**: Wan2.2 first-and-last-frame
+      (diffusers `last_image`, as a Job: the Endpoint API can't take a last frame), front → back
+      and back → front clips stitched into a one-way 360. Some seeds reverse, and the good one
+      had held-frame shake, smoothed after rendering; accepted for now. Side views failed as stills
+      in two experiments (module 1, HW3), so the video infers the sides. Details:
+      `ai-mediagen-2026/01-consistent-media-generation-on-serverless-gpus/PLAN-three-view-turnaround.md`.
 
 ## Code changes
 
