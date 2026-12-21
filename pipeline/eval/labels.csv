@@ -1,0 +1,7 @@
+image,record,view,label,note
+stills/front-s9.png,outfit-01,front,PASS,accepted in week 1
+stills/back-s7.png,outfit-01,back,PASS,accepted in week 1 (top of head cut off by the back view's framing)
+stills/right-s9.png,outfit-01,back,RETRY,side view in the back slot
+stills/left-s9.png,outfit-01,front,RETRY,"sitting, looking over the shoulder"
+../assets/human-front.png,outfit-01,front,RETRY,still in the tank top and shorts
+../assets/human-back.png,outfit-01,back,RETRY,still in the tank top and shorts

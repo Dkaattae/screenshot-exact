@@ -2,8 +2,15 @@
 
 Implement exactly the screenshot and nothing else
 
+## Capstone (DataTalks.Club, Production AI Agents for Media Generation 2026): Standard track
+
+The capstone is the batch try-on pipeline in [`pipeline/`](pipeline/README.md): clothes front
+and back photos in, judged try-on stills and a 360° turnaround video out, on Nebius Serverless
+AI. Run instructions and evidence are in its README. Licence: [MIT](LICENSE).
+
 ## Layout
 
+- `pipeline/`: the capstone batch pipeline (Python, uv)
 - `frontend/`: React + TanStack Start app (Vite), with an MSW mock API
 - `backend/`: FastAPI service that implements the contract (see [`backend/README.md`](backend/README.md))
 - `openapi.yaml`: the API contract the mock implements and the backend serves
