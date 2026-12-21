@@ -1,0 +1,116 @@
+{
+  "summary": {
+    "nvidia/Nemotron-3.5-Super-VL": {
+      "n": 6,
+      "agreement": 1.0,
+      "retry_precision": 1.0,
+      "retry_recall": 1.0,
+      "false_accepts": 0,
+      "false_rejects": 0,
+      "errors": 0,
+      "tokens": 18385
+    }
+  },
+  "rows": [
+    {
+      "model": "nvidia/Nemotron-3.5-Super-VL",
+      "image": "stills/front-s9.png",
+      "record": "outfit-01",
+      "view": "front",
+      "label": "PASS",
+      "note": "accepted in week 1",
+      "verdict": "PASS",
+      "tokens": [
+        1784,
+        1642
+      ],
+      "problems": []
+    },
+    {
+      "model": "nvidia/Nemotron-3.5-Super-VL",
+      "image": "stills/back-s7.png",
+      "record": "outfit-01",
+      "view": "back",
+      "label": "PASS",
+      "note": "accepted in week 1 (top of head cut off by the back view's framing)",
+      "verdict": "PASS",
+      "tokens": [
+        1807,
+        1199
+      ],
+      "problems": []
+    },
+    {
+      "model": "nvidia/Nemotron-3.5-Super-VL",
+      "image": "stills/right-s9.png",
+      "record": "outfit-01",
+      "view": "back",
+      "label": "RETRY",
+      "note": "side view in the back slot",
+      "verdict": "RETRY",
+      "tokens": [
+        1807,
+        1460
+      ],
+      "problems": [
+        "The light blue leather crossbody bag is missing from the try-on photo."
+      ]
+    },
+    {
+      "model": "nvidia/Nemotron-3.5-Super-VL",
+      "image": "stills/left-s9.png",
+      "record": "outfit-01",
+      "view": "front",
+      "label": "RETRY",
+      "note": "sitting, looking over the shoulder",
+      "verdict": "RETRY",
+      "tokens": [
+        1784,
+        1460
+      ],
+      "problems": [
+        "The person is not facing the camera; she is turned away with her back mostly visible and is looking back over her shoulder.",
+        "The front of the colorblock shirt (button placket and chest pocket) is obscured by the pose, so the garment fit and details are not clearly shown as required."
+      ]
+    },
+    {
+      "model": "nvidia/Nemotron-3.5-Super-VL",
+      "image": "../assets/human-front.png",
+      "record": "outfit-01",
+      "view": "front",
+      "label": "RETRY",
+      "note": "still in the tank top and shorts",
+      "verdict": "RETRY",
+      "tokens": [
+        1784,
+        723
+      ],
+      "problems": [
+        "The person is wearing a plain white tank top and grey shorts, which are forbidden.",
+        "The person is not wearing the colorblock corduroy shirt with pink and yellow sleeves.",
+        "The person is not wearing the wide cropped blue jeans.",
+        "The person is not wearing the light blue leather crossbody bag."
+      ]
+    },
+    {
+      "model": "nvidia/Nemotron-3.5-Super-VL",
+      "image": "../assets/human-back.png",
+      "record": "outfit-01",
+      "view": "back",
+      "label": "RETRY",
+      "note": "still in the tank top and shorts",
+      "verdict": "RETRY",
+      "tokens": [
+        1807,
+        1128
+      ],
+      "problems": [
+        "The person is wearing a plain white tank top and grey shorts, which are explicitly forbidden.",
+        "The colorblock corduroy shirt is missing.",
+        "The wide cropped jeans with raw hems are missing.",
+        "The light blue leather crossbody bag is missing.",
+        "The outfit does not match the garments in image 2."
+      ]
+    }
+  ]
+}

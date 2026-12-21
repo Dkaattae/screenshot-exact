@@ -1,0 +1,25 @@
+{
+  "step": "human",
+  "model": "Efficient-Large-Model/Sana_1600M_1024px_diffusers",
+  "prompt": "a fashion try-on model with long straight black hair tied back in a high ponytail, tall and slim, slender build, long legs, narrow waist, fashion model proportions, body measurements: height 67 inches, waist 28 inches, chest 36 inches, wearing a plain fitted white tank top, plain fitted grey shorts and plain white sneakers. standing straight facing the camera, arms relaxed slightly away from the body, full body shot from head to shoes, centered, the whole body in frame, standing in a photo studio, plain light grey backdrop, soft even light. photorealistic fashion photo, sharp focus on the clothes, no text, no watermark",
+  "inputs": [],
+  "output": "human.png",
+  "seed": 7,
+  "size": "576x1024",
+  "latency_s": 4.719085332937539,
+  "extra": {
+    "human": {
+      "height_in": 67.0,
+      "waist_in": 28.0,
+      "chest_in": 36.0,
+      "hair": "long straight black hair tied back in a high ponytail",
+      "build": "tall and slim, slender build, long legs, narrow waist, fashion model proportions",
+      "seed": 7
+    },
+    "width": 512,
+    "height": 512,
+    "num_inference_steps": 20,
+    "guidance_scale": 4.5,
+    "negative_prompt": ""
+  }
+}
